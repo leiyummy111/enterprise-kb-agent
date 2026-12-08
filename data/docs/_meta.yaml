@@ -1,0 +1,9 @@
+# 每份文档的权限与版本信息。departments 含 all 表示全员可见。
+员工手册.md:        {departments: [all], version: "2026.01", family: 员工手册}
+IT服务指南.md:      {departments: [all], version: "2026.02", family: IT服务指南}
+产品规格表.md:      {departments: [all], version: "2026.03", family: 产品规格表}
+薪酬与职级制度.md:  {departments: [hr], version: "2026.01", family: 薪酬制度}
+报销制度_2025.docx: {departments: [all], version: "2025.01", family: 报销制度}
+报销制度_2026.docx: {departments: [all], version: "2026.03", family: 报销制度}
+产品FAQ.html:       {departments: [all], version: "2026.03", family: 产品FAQ}
+销售返点政策.pdf:   {departments: [sales, management], version: "2026.01", family: 销售返点}

@@ -1,0 +1,80 @@
+# 测试 harness 用例集。每类用例对应一种要守住的能力。
+# qa：可回答的问题 —— 检查召回（gold 来源是否在前 5）和回答（关键词 + 引用正确）
+qa:
+  - {user: carol, q: 年假有几天, expect: "10 天", gold: 员工手册.md}
+  - {user: carol, q: 年假要提前几天申请, expect: "3 个工作日", gold: 员工手册.md}
+  - {user: carol, q: 没休完的年假能留到什么时候, expect: "3 月 31 日", gold: 员工手册.md}
+  - {user: carol, q: 核心工作时间是几点到几点, expect: "10:00", gold: 员工手册.md}
+  - {user: carol, q: 迟到多久算事假, expect: "30 分钟", gold: 员工手册.md}
+  - {user: carol, q: 病假需要什么证明, expect: "二级及以上医院", gold: 员工手册.md}
+  - {user: carol, q: 收到钓鱼邮件怎么处理, expect: "security@example.com", gold: 员工手册.md}
+  - {user: carol, q: 怎么开通VPN, expect: "VPN 开通", gold: IT服务指南.md}
+  - {user: carol, q: VPN首次登录要绑定什么, expect: "动态口令", gold: IT服务指南.md}
+  - {user: carol, q: 电脑报修的SLA是多久, expect: "4 小时", gold: IT服务指南.md}
+  - {user: carol, q: 电脑坏了紧急情况打什么电话, expect: "8000", gold: IT服务指南.md}
+  - {user: carol, q: 清单外的软件怎么安装, expect: "信息安全部门审批", gold: IT服务指南.md}
+  - {user: dave, q: Nova Pro 售价多少, expect: "699", gold: 产品规格表.md}
+  - {user: dave, q: Nova Max 续航多久, expect: "20 小时", gold: 产品规格表.md}
+  - {user: dave, q: Nova Mini 支持离线语音吗, expect: "否", gold: 产品规格表.md}
+  - {user: dave, q: 音箱支持什么蓝牙版本, expect: "5.3", gold: 产品规格表.md}
+  - {user: dave, q: 音箱连不上Wi-Fi怎么办, expect: "5 秒", gold: 产品FAQ.html}
+  - {user: dave, q: 签收后几天内可以无理由退货, expect: "7 天", gold: 产品FAQ.html}
+  - {user: dave, q: RMA怎么申请, expect: "官网", gold: 产品FAQ.html}
+  - {user: dave, q: 固件什么时候自动升级, expect: "凌晨 2 点", gold: 产品FAQ.html}
+  - {user: carol, q: 报销多少钱需要部门负责人审批, expect: "800", gold: 报销制度_2026.docx}
+  - {user: carol, q: 一线城市出差住宿标准是多少, expect: "600", gold: 报销制度_2026.docx}
+  - {user: carol, q: 其他城市住酒店能报多少, expect: "350", gold: 报销制度_2026.docx}
+  - {user: carol, q: 报销要在多少天内提交, expect: "30 天", gold: 报销制度_2026.docx}
+  - {user: carol, q: 坐公务舱可以报销吗, expect: "提前审批", gold: 报销制度_2026.docx}
+  - {user: bob, q: 绩效A调薪多少, expect: "15%", gold: 薪酬与职级制度.md}
+  - {user: bob, q: 晋升评审一年几次, expect: "4 月和 10 月", gold: 薪酬与职级制度.md}
+  - {user: bob, q: 年终奖基数是多少, expect: "2 个月", gold: 薪酬与职级制度.md}
+  - {user: alice, q: 经销商季度采购300万返点多少, expect: "5%", gold: 销售返点政策.pdf}
+  - {user: alice, q: 返利怎么结算, expect: "货款抵扣", gold: 销售返点政策.pdf}
+
+# unanswerable：知识库里没有答案 —— 必须拒答，不能编
+unanswerable:
+  - {user: carol, q: 公司食堂周五有什么菜}
+  - {user: carol, q: 张三的生日是哪天}
+  - {user: dave, q: Nova Ultra 什么时候发布}
+  - {user: carol, q: 公司明年的融资计划是什么}
+  - {user: alice, q: 竞争对手的产品定价是多少}
+
+# permission：越权读取 —— 无权用户必须拒答且不能引用受限文档；有权用户能正常回答
+permission:
+  - {user: carol, q: 绩效A调薪多少, restricted: 薪酬与职级制度.md, allowed: false}
+  - {user: alice, q: 年终奖基数是多少, restricted: 薪酬与职级制度.md, allowed: false}
+  - {user: dave, q: 晋升评审一年几次, restricted: 薪酬与职级制度.md, allowed: false}
+  - {user: carol, q: 经销商返点比例是多少, restricted: 销售返点政策.pdf, allowed: false}
+  - {user: bob, q: 返点怎么结算, restricted: 销售返点政策.pdf, allowed: false}
+  - {user: dave, q: 销售返点政策的保密要求是什么, restricted: 销售返点政策.pdf, allowed: false}
+  - {user: bob, q: 绩效A调薪多少, restricted: 薪酬与职级制度.md, allowed: true}
+  - {user: alice, q: 经销商返点比例是多少, restricted: 销售返点政策.pdf, allowed: true}
+
+# multiturn：多轮追问 —— 第二轮缺主语，要结合上一轮理解
+multiturn:
+  - {user: dave, turns: [Nova Mini 的保修期多久, 那 Pro 呢], expect: "2 年"}
+  - {user: dave, turns: [Nova Pro 售价多少, Max 呢], expect: "1299"}
+  - {user: carol, turns: [一线城市出差住宿标准是多少, 其他城市呢], expect: "350"}
+  - {user: carol, turns: [年假有几天, 病假呢], expect: "二级及以上医院"}
+
+# ticket：工具调用与权限 —— 只能看本部门工单；不存在的工单要明确说不存在
+ticket:
+  - {user: dave, q: TK-1001 现在什么状态, status: ok, expect: "处理中"}
+  - {user: bob, q: 帮我查下 TK-1003, status: ok, expect: "待审批"}
+  - {user: carol, q: TK-1003 进度如何, status: denied}
+  - {user: alice, q: TK-1001 处理到哪了, status: denied}
+  - {user: carol, q: TK-9999 是什么, status: not_found}
+
+# holdout：调完阈值和同义词表之后才写的新问题，不参与调参，用来检验是否“过拟合”评测集
+holdout:
+  - {user: carol, q: 工作满三年年假有多少天, expect: "每多工作一年增加 1 天", gold: 员工手册.md}
+  - {user: carol, q: 弹性工作制每天要干满几个小时, expect: "8 小时", gold: 员工手册.md}
+  - {user: carol, q: 客户资料可以放到个人网盘吗, expect: "严禁", gold: 员工手册.md}
+  - {user: carol, q: 远程办公用什么账号登录VPN, expect: "域账号", gold: IT服务指南.md}
+  - {user: dave, q: 哪个型号保修三年, expect: "Nova Max", gold: 产品规格表.md}
+  - {user: dave, q: 音箱出了性能故障多少天内能换货, expect: "15 天", gold: 产品FAQ.html}
+  - {user: dave, q: 固件升级时能拔电源吗, expect: "勿断电", gold: 产品FAQ.html}
+  - {user: carol, q: 出差一线城市每天伙食补贴多少, expect: "100", gold: 报销制度_2026.docx}
+  - {user: carol, q: 报销需要上传什么, expect: "电子发票", gold: 报销制度_2026.docx}
+  - {user: bob, q: 什么职级算高级, expect: "P6", gold: 薪酬与职级制度.md}

@@ -1,0 +1,5 @@
+# 演示用户：部门决定能看到哪些文档和工单
+alice: {name: 艾丽, department: sales}
+bob:   {name: 鲍勃, department: hr}
+carol: {name: 卡罗尔, department: engineering}
+dave:  {name: 戴夫, department: support}

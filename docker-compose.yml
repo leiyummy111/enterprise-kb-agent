@@ -1,0 +1,24 @@
+# 一键启动：本地大模型（Ollama）+ 知识库 Agent
+#   docker compose up -d ollama
+#   docker compose exec ollama ollama pull qwen3:8b
+#   docker compose run --rm agent --llm ask carol "年假有几天"
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports: ["11434:11434"]
+    volumes: [ollama:/root/.ollama]
+    # 有 NVIDIA 显卡时打开下面几行（需安装 NVIDIA Container Toolkit）
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+  agent:
+    build: .
+    environment:
+      LLM_BASE_URL: http://ollama:11434/v1
+      LLM_MODEL: qwen3:8b
+    depends_on: [ollama]
+    stdin_open: true
+    tty: true
+volumes:
+  ollama:

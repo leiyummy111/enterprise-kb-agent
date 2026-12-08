@@ -1,0 +1,2 @@
+-r requirements.txt
+reportlab>=4.0   # only needed to regenerate sample PDFs via scripts/make_sample_docs.py

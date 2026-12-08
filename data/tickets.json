@@ -1,0 +1,6 @@
+[
+  {"id": "TK-1001", "department": "support", "title": "客户反馈 Nova Pro 无法连接 Wi-Fi", "status": "处理中", "owner": "dave"},
+  {"id": "TK-1002", "department": "engineering", "title": "VPN 开通申请", "status": "已完成", "owner": "carol"},
+  {"id": "TK-1003", "department": "hr", "title": "员工薪资调整复核", "status": "待审批", "owner": "bob"},
+  {"id": "TK-1004", "department": "sales", "title": "华南区经销商返点核对", "status": "处理中", "owner": "alice"}
+]

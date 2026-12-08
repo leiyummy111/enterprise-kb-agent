@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+traces.jsonl
+.env
+docs/学习路线.md
