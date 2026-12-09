@@ -5,3 +5,4 @@ __pycache__/
 traces.jsonl
 .env
 docs/学习路线.md
+docs/ingest逐行讲解.md

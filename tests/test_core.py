@@ -3,7 +3,7 @@ import pytest
 
 from kb_agent.agent import KBAgent, Session
 from kb_agent.answer import _valid_citations, answer
-from kb_agent.ingest import parse_markdown
+from kb_agent.ingest import MAX_CHARS, Block, blocks_to_chunks, parse_markdown, split_long_text
 from kb_agent.harness import DENIED, NOT_FOUND, OK
 
 
@@ -23,6 +23,32 @@ def test_table_rows_keep_header():
 def test_heading_path_nested():
     blocks = parse_markdown("# 手册\n## 假期\n### 年假\n年假 10 天。\n")
     assert blocks[0].heading_path == ["手册", "假期", "年假"]
+
+
+def test_long_paragraph_split_with_overlap():
+    # 一段 20 句、每句 30 字（共 600 字）的超长段落
+    sents = [f"第{i:02d}句" + "内" * 24 + "。" for i in range(20)]
+    chunks = blocks_to_chunks([Block(["手册", "长章"], "".join(sents))], "t.md", {})
+    assert len(chunks) > 1                                  # 被切成了多块
+    prefix = "【手册 > 长章】"
+    for c in chunks:
+        assert c.text.startswith(prefix)                    # 每块都带标题前缀
+        assert len(c.text) - len(prefix) <= MAX_CHARS       # 正文不超过上限（前缀不算）
+    for a, b in zip(chunks, chunks[1:]):
+        last_sentence = a.text.split("。")[-2] + "。"
+        assert b.text[len(prefix):].startswith(last_sentence)  # 相邻块重叠一句
+    assert all(s in "".join(c.text for c in chunks) for s in sents)  # 没丢句子
+
+
+def test_sentence_without_punctuation_hard_cut():
+    pieces = split_long_text("字" * 700)
+    assert [len(p) for p in pieces] == [MAX_CHARS, MAX_CHARS, 100]
+
+
+def test_short_paragraphs_unchanged():
+    blocks = [Block(["A"], "第一段。"), Block(["A"], "第二段。")]
+    chunks = blocks_to_chunks(blocks, "t.md", {})
+    assert [c.text for c in chunks] == ["【A】第一段。第二段。"]
 
 
 def test_all_formats_ingested(agent):
